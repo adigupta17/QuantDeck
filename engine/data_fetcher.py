@@ -25,3 +25,4 @@ def get_stock_data(ticker: str, start_date: str, end_date: str) -> pd.DataFrame:
     except Exception as e:
         print(f"Error fetching data for {ticker}: {e}")
         return pd.DataFrame()
+

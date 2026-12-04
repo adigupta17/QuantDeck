@@ -6,11 +6,11 @@ import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
 
-from quantdeck import theme as T
-from quantdeck.backtester import run_backtest
-from quantdeck.data import fetch_prices
-from quantdeck.metrics import TRADING_DAYS, compute_metrics
-from quantdeck.strategies import STRATEGIES
+from engine import theme as T
+from engine.backtester import run_backtest
+from engine.data import fetch_prices
+from engine.metrics import TRADING_DAYS, compute_metrics
+from engine.strategies import STRATEGIES
 
 PERIODS = {"1Y": 365, "3Y": 3 * 365, "5Y": 5 * 365}
 WARMUP_DAYS = 450  # extra history so indicators are ready on the first day shown
