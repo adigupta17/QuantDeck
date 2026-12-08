@@ -298,68 +298,38 @@ kpis = [
     ("Final value", f"${sm['Final Value']:,.0f}", "", f"{bench_t}: ${bm['Final Value']:,.0f}"),
 ]
 
-
-#render KPI strip
-kpi_cols = st.columns(len(kpis))
-for col, (title, val, style_cls, sub) in zip(kpi_cols, kpis):
-    with col:
-        st.markdown(
-            f'<div class="kpi {style_cls}">'
-            f'<div class="kpi-label">{title}</div>'
-            f'<div class="kpi-val">{val}</div>'
-            f'<div class="kpi-sub">{sub}</div>'
-            f'</div>',
-            unsafe_allow_html=True,
-        )
-
-#find close column safely
-close_col = next((c for c in ["Close", "Adj Close", "close"] if c in df.columns), df.columns[0])
-price = df[close_col].astype(float)
-
-pos = res.position.reindex(df.index).ffill().fillna(0)
-
-#price
-fig_price = go.Figure()
-fig_price.add_trace(go.Scatter(x=df.index, y=price, name=ticker, mode="lines"))
-
-#indicator lines if present in res.indicators
-if hasattr(res, "indicators") and isinstance(res.indicators, dict):
-    for ind_name, series in res.indicators.items():
-        s = series.reindex(df.index)
-        fig_price.add_trace(go.Scatter(x=df.index, y=s, name=ind_name, mode="lines", line=dict(dash="dot")))
-
-#buy / sell markers where position changes
-pos_diff = pos.diff().fillna(0)
-buys = df.index[pos_diff > 0]
-sells = df.index[pos_diff < 0]
-
-if len(buys) > 0:
-    fig_price.add_trace(go.Scatter(
-        x=buys, y=price.loc[buys], name="Buy", mode="markers",
-        marker=dict(symbol="triangle-up", size=10)
-    ))
-if len(sells) > 0:
-    fig_price.add_trace(go.Scatter(
-        x=sells, y=price.loc[sells], name="Sell", mode="markers",
-        marker=dict(symbol="triangle-down", size=10)
-    ))
-
-fig_price.update_layout(title="Price & Signals", height=H, template="plotly_dark", margin=dict(l=20, r=20, t=40, b=20))
-
-#equity curve
-fig_eq = go.Figure()
-fig_eq.add_trace(go.Scatter(x=equity.index, y=equity, name=name, mode="lines"))
-fig_eq.add_trace(go.Scatter(
-    x=bench_eq.index, y=bench_eq, name=f"Buy & Hold ({bench_t})",
-    mode="lines", line=dict(dash="dash")
-))
-fig_eq.update_layout(title="Equity Curve", height=H, template="plotly_dark", margin=dict(l=20, r=20, t=40, b=20))
+st.markdown('<div class="kpis">' + "".join(
+    f'<div class="kpi"><span class="kpi-l">{l}</span><span class="kpi-v {c}">{v}</span><span class="kpi-s">{s}</span></div>'
+    for l, v, c, s in kpis) + "</div>", unsafe_allow_html=True)
 
 
-#grid
-row1_left, row1_right = st.columns(2)
-with row1_left:
-    st.plotly_chart(fig_price, use_container_width=True)
-with row1_right:
-    st.plotly_chart(fig_eq, use_container_width=True)
+# ======================= CHARTS =======================
+def rolling_sortino(s: pd.Series, window: int = 63) -> pd.Series:
+    r = s.pct_change()
+    downside = r.clip(upper=0.0)
+    down_dev = np.sqrt((downside ** 2).rolling(window).mean())
+    ann_ret = r.rolling(window).mean() * TRADING_DAYS
+    return ann_ret / down_dev.replace(0, np.nan) / np.sqrt(TRADING_DAYS)
+
+
+def render_chart_card(
+    container,
+    chart_key: str,
+    title: str,
+    sub: str,
+    fig: go.Figure,
+    default_h: int = H,
+    is_price_carousel: bool = False,
+    slide_label: str = "",
+):
+    is_max = st.session_state.maximized_chart == chart_key
+    chart_h = H_MAX if is_max else default_h
+
+    with container.container(border=True):
+        if is_price_carousel:
+            h_title, h_sub, h_prev, h_cnt, h_next, h_zoom = st.columns(
+                [3.0, 3.6, 0.55, 0.7, 0.55, 0.6], vertical_alignment="center"
+            )
+        else:
+            h_title, h_sub, h_zoom = st.columns([4.5, 4.9, 0.6], vertical_alignment="center")
 
