@@ -77,6 +77,20 @@ def build_single_price_fig(ticker_sym: str, price_df: pd.DataFrame, strat_res, t
                 x=price_df.index, y=s.loc[price_df.index], name=lbl,
                 line=dict(color=T.PURPLE if band else palette[i % 3], width=1, dash="dot" if band else "solid"),),
             row=1, col=1,)
+    for act, sym, colr in [("BUY", "triangle-up", T.GREEN), ("SELL", "triangle-down", T.RED)]:
+        t = trade_df[trade_df["Action"] == act]
+        fig.add_trace(
+            go.Scatter(
+                x=t["Date"], y=t["Price"], mode="markers", name=act,
+                marker=dict(symbol=sym, size=11, color=colr, line=dict(width=1, color="#0a0c0f")), ),
+            row=1, col=1, )
+    if strat_res.panel:
+        p = strat_res.panel
+        fig.add_trace(
+            go.Scatter(x=price_df.index, y=p["series"].loc[price_df.index], name=p["name"], line=dict(color=T.ORANGE, width=1.2)),
+            row=2, col=1, )
+        for lv in p["levels"]:
+            fig.add_hline(y=lv, line_dash="dash", line_color="#2a3040", row=2, col=1)
 return fig
 
 #sidebar
