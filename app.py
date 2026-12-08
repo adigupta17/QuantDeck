@@ -326,3 +326,27 @@ def render_chart_card(
         else:
             h_title, h_sub, h_zoom = st.columns([4.5, 4.9, 0.6], vertical_alignment="center")
 
+        h_title.markdown(f'<div class="ph"><span>{title}</span></div>', unsafe_allow_html=True)
+        h_sub.markdown(f'<div class="ph"><span class="ph-sub">{sub}</span></div>', unsafe_allow_html=True)
+
+        if is_price_carousel:
+            n_slides = len(sleeves)
+            cur = st.session_state.price_slide_idx % n_slides
+            if h_prev.button("←", key="price_prev_btn", help="Previous stock"):
+                st.session_state.price_slide_idx = (cur - 1) % n_slides
+                st.rerun()
+
+            h_cnt.markdown(f'<div class="ph-cnt">{slide_label}</div>', unsafe_allow_html=True)
+
+            if h_next.button("→", key="price_next_btn", help="Next stock"):
+                st.session_state.price_slide_idx = (cur + 1) % n_slides
+                st.rerun()
+
+        btn_icon = "↙" if is_max else "⤢"
+        btn_help = "Minimize graph" if is_max else "Maximize graph"
+        if h_zoom.button(btnicon, key=f"zoom{chart_key}", help=btn_help):
+            st.session_state.maximized_chart = None if is_max else chart_key
+            st.rerun()
+
+        st.plotly_chart(T.style(fig, chart_h), config={"displayModeBar": False}, width="stretch")
+
