@@ -19,10 +19,36 @@ H = 300
 st.set_page_config(page_title="QuantDeck", page_icon="📈", layout="wide")
 st.markdown(T.CSS, unsafe_allow_html=True)
 
+if "holdings" not in st.session_state:
+    st.session_state.holdings = [
+        {"ticker": "AAPL", "weight": 60.0, "strategy": "Moving Average Crossover"},
+        {"ticker": "NVDA", "weight": 40.0, "strategy": "RSI"},
+    ]
+
+if "maximized_chart" not in st.session_state:
+    st.session_state.maximized_chart = None
+
+if "price_slide_idx" not in st.session_state:
+    st.session_state.price_slide_idx = 0
+    
 
 @st.cache_data(show_spinner="Fetching data…")
 def load(ticker, start, end):
     return fetch_prices(ticker, start, end)
+
+def render_param_controls(container, strat_name: str, key_prefix: str) -> dict:
+    if strat_name == "Moving Average Crossover":
+        fast = container.slider("Fast SMA (days)", 5, 49, 20, key=f"{key_prefix}_fast")
+        slow = container.slider("Slow SMA (days)", 50, 250, 50, key=f"{key_prefix}_slow")
+        container.caption("Fast range (5–49) stays below slow range (50–250).")
+        return dict(fast=fast, slow=slow)
+    if strat_name == "RSI":
+        period = container.slider("RSI period (days)", 5, 30, 14, key=f"{key_prefix}_rsi_p")
+        oversold = container.slider("Oversold – buy below", 10, 45, 30, key=f"{key_prefix}_os")
+        overbought = container.slider("Overbought – sell above", 55, 90, 70, key=f"{key_prefix}_ob")
+        container.caption("Oversold (10–45) always stays below overbought (55–90).")
+        return dict(period=period, oversold=oversold, overbought=overbought)
+
 
 #sidebar
 sb = st.sidebar
