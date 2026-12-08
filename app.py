@@ -91,7 +91,7 @@ def build_single_price_fig(ticker_sym: str, price_df: pd.DataFrame, strat_res, t
             row=2, col=1, )
         for lv in p["levels"]:
             fig.add_hline(y=lv, line_dash="dash", line_color="#2a3040", row=2, col=1)
-return fig
+    return fig
 
 #sidebar
 sb = st.sidebar
