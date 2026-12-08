@@ -29,3 +29,34 @@ def run_backtest(df: pd.DataFrame, position: pd.Series, initial_cash=10_000.0, c
 
     cols = ["Date", "Action", "Price", "Shares", "Fee", "Cash", "PnL"]
     return pd.Series(equity, index=df.index, name="Equity"), pd.DataFrame(trades, columns=cols)
+
+def run_portfolio_backtest(sleeves: list[dict], initial_cash: float = 10_000.0, commission_pct: float = 0.0,):
+    
+    total_w = sum(max(0.0, float(s["weight"])) for s in sleeves)
+    if total_w <= 0:
+        raise ValueError("Total portfolio weight must be greater than 0.")
+
+    sleeve_equities = {}
+    all_trades = []
+
+    for s in sleeves:
+        w = max(0.0, float(s["weight"])) / total_w
+        alloc = initial_cash * w
+        eq, tr = run_backtest(s["df"], s["position"], initial_cash=alloc, commission_pct=commission_pct)
+        sleeve_equities[s["ticker"]] = eq
+        if not tr.empty:
+            tr = tr.copy()
+            tr.insert(0, "Strategy", s["strategy"])
+            tr.insert(0, "Ticker", s["ticker"])
+            all_trades.append(tr)
+
+    eq_df = pd.DataFrame(sleeve_equities).sort_index().ffill().bfill()
+    portfolio_equity = eq_df.sum(axis=1)
+    portfolio_equity.name = "Equity"
+
+    if all_trades:
+        combined_trades = pd.concat(all_trades, ignore_index=True).sort_values("Date").reset_index(drop=True)
+    else:
+        combined_trades = pd.DataFrame(columns=["Ticker", "Strategy", "Date", "Action", "Price", "Shares", "Fee", "Cash", "PnL"])
+
+    return portfolio_equity, eq_df, combined_trades
