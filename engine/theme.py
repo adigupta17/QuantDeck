@@ -20,7 +20,7 @@ header[data-testid="stHeader"] {background:transparent;}
 [data-testid="stVerticalBlockBorderWrapper"] {background:var(--bg2); border:1px solid var(--border) !important; border-radius:2px;}
 .sec {font-size:.65rem; letter-spacing:.14em; color:var(--text3); text-transform:uppercase;
   border-bottom:1px solid var(--border); padding-bottom:.35rem; margin:1.2rem 0 .7rem;}
-  .topbar {display:flex; gap:.6rem; align-items:center; margin-bottom:1rem; padding-bottom:.9rem; border-bottom:1px solid var(--border);}
+.topbar {display:flex; gap:.6rem; align-items:center; margin-bottom:1rem; padding-bottom:.9rem; border-bottom:1px solid var(--border);}
 .brand {font-size:.78rem; letter-spacing:.16em; font-weight:500; color:var(--text); margin-right:.8rem;}
 .badge {font-size:.62rem; letter-spacing:.08em; color:var(--text2); border:1px solid var(--border2); padding:.22rem .6rem; border-radius:2px;}
 .kpis {display:grid; grid-template-columns:repeat(7,1fr); gap:1rem; margin-bottom:1rem; padding:.4rem 0 1rem; border-bottom:1px solid var(--border);}
@@ -30,8 +30,12 @@ header[data-testid="stHeader"] {background:transparent;}
 .kpi-v.big {font-size:1.6rem; color:var(--accent);}
 .kpi-v.pos {color:var(--green);} .kpi-v.neg {color:var(--red);}
 .kpi-s {font-size:.65rem; color:var(--text3);}
-.ph {display:flex; justify-content:space-between; font-size:.68rem; letter-spacing:.12em; color:var(--text2); text-transform:uppercase; margin-bottom:.1rem;}
-.ph span:last-child {color:var(--text3); letter-spacing:0; text-transform:none;}
+.ph {display:flex; justify-content:space-between; align-items:center; gap:.5rem;
+  font-size:.68rem; letter-spacing:.12em; color:var(--text2); text-transform:uppercase; margin-bottom:.1rem;}
+.ph-sub {color:var(--text3); letter-spacing:0; text-transform:none;}
+.ph-cnt {font-size:.68rem; color:var(--text3); text-align:center; line-height:1.6rem;}
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stButton"] button {
+  padding:0 .45rem;}
 </style>
 """
 
