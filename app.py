@@ -48,6 +48,18 @@ def render_param_controls(container, strat_name: str, key_prefix: str) -> dict:
         overbought = container.slider("Overbought – sell above", 55, 90, 70, key=f"{key_prefix}_ob")
         container.caption("Oversold (10–45) always stays below overbought (55–90).")
         return dict(period=period, oversold=oversold, overbought=overbought)
+    if strat_name == "Bollinger Bands":
+        window = container.slider("Window (days)", 10, 60, 20, key=f"{key_prefix}_bb_w")
+        num_std = container.slider("Std deviations", 1.0, 3.5, 2.0, 0.1, key=f"{key_prefix}_bb_sd")
+        exit_at = container.radio("Sell when price crosses", ["Middle band", "Upper band"], key=f"{key_prefix}_bb_ex")
+        return dict(window=window, num_std=num_std, exit_at=exit_at)
+    if strat_name == "Volume Breakout":
+        vol_win = container.slider("Volume SMA window (days)", 5, 60, 20, key=f"{key_prefix}_vb_w")
+        vol_mult = container.slider("Volume spike multiplier", 1.2, 5.0, 1.5, 0.1, key=f"{key_prefix}_vb_mult")
+        return dict(window=vol_win, volume_mult=vol_mult)
+    vol_win = container.slider("Volume window (days)", 5, 60, 20, key=f"{key_prefix}_rv_w")
+    rvol_th = container.slider("RVOL breakout threshold", 1.2, 5.0, 2.0, 0.1, key=f"{key_prefix}_rv_th")
+    return dict(volume_window=vol_win, rvol_threshold=rvol_th)
 
 
 #sidebar
