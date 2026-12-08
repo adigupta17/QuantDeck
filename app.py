@@ -372,3 +372,23 @@ eq.add_trace(go.Scatter(x=bench_eq.index, y=bench_eq, name=f"Buy & hold {bench_t
 eq.add_hline(y=cash0, line_dash="dot", line_color="#2a3040")
 
 sleeves_fig = go.Figure()
+
+
+if mode == "Multi-Stock Portfolio" and sleeve_eq_df is not None:
+    s_palette = [T.CYAN, T.ORANGE, T.GREEN, T.PURPLE, T.RED]
+    for idx, col_name in enumerate(sleeve_eq_df.columns):
+        sleeves_fig.add_trace(go.Scatter(
+            x=sleeve_eq_df.index, y=sleeve_eq_df[col_name], name=col_name,
+            line=dict(color=s_palette[idx % len(s_palette)], width=1.6),
+        ))
+else:
+    sleeves_fig.add_annotation(
+        text="Switch to Multi-Stock Portfolio mode to view individual asset sleeves",
+        showarrow=False, font=dict(color=T.GREY),
+    )
+
+sortino_fig = go.Figure()
+sortino_fig.add_trace(go.Scatter(x=equity.index, y=rolling_sortino(equity), name=series_label, line=dict(color=T.CYAN, width=1.5)))
+sortino_fig.add_trace(go.Scatter(x=bench_eq.index, y=rolling_sortino(bench_eq), name=bench_t, line=dict(color=T.GREY, width=1, dash="dash")))
+sortino_fig.add_hline(y=0, line_color="#2a3040")
+
