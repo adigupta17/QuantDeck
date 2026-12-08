@@ -101,9 +101,34 @@ def label(text):
     sb.markdown(f'<div class="sec">{text}</div>', unsafe_allow_html=True)
 
 
+label("Mode")
+mode = sb.radio("Mode", ["Single Asset", "Multi-Stock Portfolio"], horizontal=True, label_visibility="collapsed")
+
 label("Market")
-ticker = sb.text_input("Ticker symbol", "AAPL", max_chars=10).upper().strip()
-bench_t = sb.text_input("Benchmark", "SPY", max_chars=10).upper().strip()
+bench_t = sb.text_input("Benchmark", "SPY", max_chars=10, key="bench_ticker").upper().strip()
+
+strat_names = list(STRATEGIES)
+holding_configs = []
+
+if mode == "Single Asset":
+    ticker = sb.text_input("Ticker symbol", "AAPL", max_chars=10, key="single_ticker").upper().strip()
+    label("Strategy")
+    name = sb.selectbox("Strategy", strat_names, label_visibility="collapsed", key="single_strat")
+    label("Parameters")
+    params = render_param_controls(sb, name, "single")
+else:
+    label("Portfolio Holdings")
+    add_t_col, add_btn_col = sb.columns([4, 1], vertical_alignment="bottom")
+    new_ticker = add_t_col.text_input("Add ticker", "", placeholder="MSFT", max_chars=10, key="new_holding_ticker").upper().strip()
+    if add_btn_col.button("+", key="add_holding_btn", width="stretch", help="Add ticker to portfolio"):
+        candidate = new_ticker or "MSFT"
+        existing = {h["ticker"] for h in st.session_state.holdings}
+        if candidate not in existing:
+            st.session_state.holdings.append({
+                "ticker": candidate,
+                "weight": 20.0,
+                "strategy": strat_names[0],})
+            st.rerun()
 
 label("Time period")
 if hasattr(st, "segmented_control"):
