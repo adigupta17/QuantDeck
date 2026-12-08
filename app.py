@@ -210,7 +210,31 @@ try:
         bench_eq = bench_eq.reindex(equity.index).ffill().bfill()
         series_label = name
         sleeve_eq_df = None
-        
+    else:
+        for i, cfg in enumerate(holding_configs):
+            if not cfg["ticker"]:
+                raise ValueError(f"Holding #{i + 1} is missing a ticker symbol.")
+            raw_i = load(cfg["ticker"], fetch_start, end)
+            res_i = STRATEGIES[cfg["strategy"]](raw_i, **per_holding_params[i])
+            df_i = raw_i.loc[cut_ts:]
+            if len(df_i) < 30:
+                raise ValueError(f"Not enough data for {cfg['ticker']} in this period.")
+            sleeves.append({
+                "ticker": cfg["ticker"],
+                "strategy": cfg["strategy"],
+                "weight": cfg["weight"],
+                "df": df_i,
+                "res": res_i,
+                "position": res_i.position,})
+        equity, sleeve_eq_df, trades = run_portfolio_backtest(sleeves, initial_cash=cash0, commission_pct=fee)
+        bench_eq = bench_eq.reindex(equity.index).ffill().bfill()
+        series_label = "Portfolio"
+except Exception as e:
+    st.error(f"⚠️ {e}")
+    st.stop()
+
+sm, bm = compute_metrics(equity, trades), compute_metrics(bench_eq)
+
 
 label("Strategy")
 name = sb.selectbox("Strategy", list(STRATEGIES), label_visibility="collapsed")
