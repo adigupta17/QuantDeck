@@ -256,13 +256,6 @@ else:
                   exit_at=sb.radio("Sell when price crosses", ["Middle band", "Upper band"]))
 
 
-#header
-st.markdown(
-    f'<div class="topbar"><span class="brand">QUANTDECK · STRATEGY BACKTESTER</span>'
-    f'<span class="badge">{ticker or "—"}</span><span class="badge">{name}</span>'
-    f'<span class="badge">vs {bench_t or "—"}</span><span class="badge">{period}</span>'
-    f'<span class="badge">All-In / All-Out</span></div>', unsafe_allow_html=True)
-
 #compute 
 try:
     end = date.today()
