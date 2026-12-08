@@ -417,3 +417,39 @@ hist.add_trace(go.Histogram(x=sr[sr != 0] * 100, name=series_label, nbinsx=40, m
 hist.add_trace(go.Histogram(x=bench_eq.pct_change().dropna() * 100, name=bench_t, nbinsx=40, marker_color=T.ORANGE, opacity=0.45))
 hist.update_layout(barmode="overlay")
 hist.update_xaxes(ticksuffix="%")
+
+
+chart_specs = {
+    "price": ("Price & signals", price_sub, price_fig),
+    "equity": ("Equity curve", "portfolio value ($)", eq),
+    "sleeves": ("Asset sleeves", "allocated equity ($)", sleeves_fig),
+    "sortino": ("Rolling Sortino", "63-day window", sortino_fig),
+    "drawdown": ("Drawdown", "peak-to-trough", dd),
+    "sharpe": ("Rolling Sharpe", "63-day window", rs),
+    "pnl": ("Trade P&L", "per closed trade ($)", pl),
+    "dist": ("Return distribution", "daily % · strategy: invested days", hist),
+}
+
+max_key = st.session_state.maximized_chart
+if max_key in chart_specs:
+    m_title, m_sub, m_fig = chart_specs[max_key]
+    render_chart_card(
+        st,
+        max_key,
+        m_title,
+        m_sub,
+        m_fig,
+        is_price_carousel=(max_key == "price" and price_carousel),
+        slide_label=price_slide_label if max_key == "price" else "",
+    )
+else:
+    #row 1: Price & signals | Equity curve
+    c1, c2 = st.columns(2)
+    render_chart_card(
+        c1,
+        "price",
+        *chart_specs["price"],
+        is_price_carousel=price_carousel,
+        slide_label=price_slide_label,
+    )
+
