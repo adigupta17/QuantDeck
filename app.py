@@ -344,7 +344,7 @@ def render_chart_card(
 
         btn_icon = "↙" if is_max else "⤢"
         btn_help = "Minimize graph" if is_max else "Maximize graph"
-        if h_zoom.button(btnicon, key=f"zoom{chart_key}", help=btn_help):
+        if h_zoom.button(btn_icon, key=f"zoom{chart_key}", help=btn_help):
             st.session_state.maximized_chart = None if is_max else chart_key
             st.rerun()
 
