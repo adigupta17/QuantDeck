@@ -452,4 +452,29 @@ else:
         is_price_carousel=price_carousel,
         slide_label=price_slide_label,
     )
+    render_chart_card(c2, "equity", *chart_specs["equity"])
 
+    # Row 2: Asset sleeves | Rolling Sortino
+    c_s1, c_s2 = st.columns(2)
+    render_chart_card(c_s1, "sleeves", *chart_specs["sleeves"])
+    render_chart_card(c_s2, "sortino", *chart_specs["sortino"])
+
+    # Row 3: Drawdown | Rolling Sharpe
+    c3, c4 = st.columns(2)
+    render_chart_card(c3, "drawdown", *chart_specs["drawdown"])
+    render_chart_card(c4, "sharpe", *chart_specs["sharpe"])
+
+    # Row 4: Trade P&L | Return distribution
+    c5, c6 = st.columns(2)
+    render_chart_card(c5, "pnl", *chart_specs["pnl"])
+    render_chart_card(c6, "dist", *chart_specs["dist"])
+
+# Row 5: Trade log
+with st.container(border=True):
+    st.markdown('<div class="ph"><span>Trade log</span><span class="ph-sub">every simulated order</span></div>', unsafe_allow_html=True)
+    if trades.empty:
+        st.info("No trades in this period. Try loosening the parameters or a longer period.")
+    else:
+        st.dataframe(trades.round(2), hide_index=True)
+        fname = f"{ticker}_{name.replace(' ', '_')}_trades.csv" if mode == "Single Asset" else "portfolio_trades.csv"
+        st.download_button("⬇ Download trade log (CSV)", trades.to_csv(index=False), fname, "text/csv")
