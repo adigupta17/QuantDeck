@@ -392,3 +392,28 @@ sortino_fig.add_trace(go.Scatter(x=equity.index, y=rolling_sortino(equity), name
 sortino_fig.add_trace(go.Scatter(x=bench_eq.index, y=rolling_sortino(bench_eq), name=bench_t, line=dict(color=T.GREY, width=1, dash="dash")))
 sortino_fig.add_hline(y=0, line_color="#2a3040")
 
+dd = go.Figure()
+dd.add_trace(go.Scatter(x=equity.index, y=equity / equity.cummax() - 1, name=series_label, fill="tozeroy",
+                        line=dict(color=T.RED, width=1.3), fillcolor="rgba(255,107,107,0.15)"))
+dd.add_trace(go.Scatter(x=bench_eq.index, y=bench_eq / bench_eq.cummax() - 1, name=bench_t, line=dict(color=T.GREY, width=1, dash="dash")))
+dd.update_yaxes(tickformat=".0%")
+
+roll = lambda s: (lambda r: r.rolling(63).mean() / r.rolling(63).std() * np.sqrt(TRADING_DAYS))(s.pct_change())
+rs = go.Figure()
+rs.add_trace(go.Scatter(x=equity.index, y=roll(equity), name=series_label, line=dict(color=T.GREEN, width=1.5)))
+rs.add_trace(go.Scatter(x=bench_eq.index, y=roll(bench_eq), name=bench_t, line=dict(color=T.GREY, width=1, dash="dash")))
+rs.add_hline(y=0, line_color="#2a3040")
+
+sells = trades[trades["Action"] == "SELL"]
+pl = go.Figure(go.Bar(x=sells["Date"], y=sells["PnL"], name="P&L",
+                      marker_color=[T.GREEN if v > 0 else T.RED for v in sells["PnL"]]))
+if sells.empty:
+    pl.add_annotation(text="No completed trades in this period", showarrow=False, font=dict(color=T.GREY))
+pl.update_yaxes(tickprefix="$")
+
+sr = equity.pct_change().dropna()
+hist = go.Figure()
+hist.add_trace(go.Histogram(x=sr[sr != 0] * 100, name=series_label, nbinsx=40, marker_color=T.CYAN, opacity=0.65))
+hist.add_trace(go.Histogram(x=bench_eq.pct_change().dropna() * 100, name=bench_t, nbinsx=40, marker_color=T.ORANGE, opacity=0.45))
+hist.update_layout(barmode="overlay")
+hist.update_xaxes(ticksuffix="%")
