@@ -350,3 +350,25 @@ def render_chart_card(
 
         st.plotly_chart(T.style(fig, chart_h), config={"displayModeBar": False}, width="stretch")
 
+
+if mode == "Single Asset":
+    price_fig = build_single_price_fig(ticker, df, res, trades)
+    price_sub = f"{ticker} · {name}"
+    price_carousel = False
+    price_slide_label = ""
+else:
+    n_sleeves = len(sleeves)
+    slide_idx = st.session_state.price_slide_idx % n_sleeves
+    active_sleeve = sleeves[slide_idx]
+    t_sub = trades[trades["Ticker"] == active_sleeve["ticker"]] if not trades.empty else trades
+    price_fig = build_single_price_fig(active_sleeve["ticker"], active_sleeve["df"], active_sleeve["res"], t_sub)
+    price_sub = f"{active_sleeve['ticker']} · {active_sleeve['strategy']}"
+    price_carousel = True
+    price_slide_label = f"{slide_idx + 1}/{n_sleeves}"
+
+eq = go.Figure()
+eq.add_trace(go.Scatter(x=equity.index, y=equity, name=series_label, line=dict(color=T.CYAN, width=2)))
+eq.add_trace(go.Scatter(x=bench_eq.index, y=bench_eq, name=f"Buy & hold {bench_t}", line=dict(color=T.ORANGE, width=1.5, dash="dash")))
+eq.add_hline(y=cash0, line_dash="dot", line_color="#2a3040")
+
+sleeves_fig = go.Figure()
