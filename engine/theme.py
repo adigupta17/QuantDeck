@@ -35,7 +35,13 @@ header[data-testid="stHeader"] {background:transparent;}
 .ph-sub {color:var(--text3); letter-spacing:0; text-transform:none;}
 .ph-cnt {font-size:.68rem; color:var(--text3); text-align:center; line-height:1.6rem;}
 [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stButton"] button {
-  padding:0 .45rem;}
+  padding:0 .45rem; min-height:1.6rem; height:1.6rem; line-height:1;
+  font-size:.78rem; background:var(--bg3); color:var(--text2);
+  border:1px solid var(--border2); border-radius:2px;
+}
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stButton"] button:hover {
+  color:var(--accent); border-color:var(--accent);
+}
 </style>
 """
 
