@@ -174,6 +174,20 @@ label("Initial investment")
 cash0 = sb.number_input("Amount ($)", min_value=100, max_value=10_000_000, value=10_000, step=1_000)
 fee = sb.number_input("Commission per trade (%)", 0.0, 5.0, 0.0, step=0.05)
 
+if mode == "Single Asset":
+    hdr_badges = f'<span class="badge">{ticker or "—"}</span><span class="badge">{name}</span>'
+else:
+    alloc_str = ", ".join(f"{c['ticker'] or '—'} {c['weight']:.0f}%" for c in holding_configs)
+    hdr_badges = f'<span class="badge">Portfolio ({len(holding_configs)})</span><span class="badge">{alloc_str}</span>'
+
+st.markdown(
+    f'<div class="topbar"><span class="brand">QUANTDECK · STRATEGY BACKTESTER</span>'
+    f'{hdr_badges}<span class="badge">vs {bench_t or "—"}</span><span class="badge">{period}</span>'
+    f'<span class="badge">All-In / All-Out</span></div>',
+    unsafe_allow_html=True,
+)
+
+
 label("Strategy")
 name = sb.selectbox("Strategy", list(STRATEGIES), label_visibility="collapsed")
 
