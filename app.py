@@ -61,6 +61,23 @@ def render_param_controls(container, strat_name: str, key_prefix: str) -> dict:
     rvol_th = container.slider("RVOL breakout threshold", 1.2, 5.0, 2.0, 0.1, key=f"{key_prefix}_rv_th")
     return dict(volume_window=vol_win, rvol_threshold=rvol_th)
 
+def build_single_price_fig(ticker_sym: str, price_df: pd.DataFrame, strat_res, trade_df: pd.DataFrame):
+    rows = 2 if strat_res.panel else 1
+    fig = make_subplots(
+        rows=rows, cols=1, shared_xaxes=True, vertical_spacing=0.03,
+        row_heights=[0.68, 0.32] if strat_res.panel else [1.0],)
+    fig.add_trace(
+        go.Scatter(x=price_df.index, y=price_df["Close"], name=ticker_sym, line=dict(color=T.CYAN, width=1.6)),
+        row=1, col=1,)
+    palette = [T.ORANGE, T.GREEN, T.PURPLE]
+    for i, (lbl, s) in enumerate(strat_res.overlays.items()):
+        band = "band" in lbl.lower()
+        fig.add_trace(
+            go.Scatter(
+                x=price_df.index, y=s.loc[price_df.index], name=lbl,
+                line=dict(color=T.PURPLE if band else palette[i % 3], width=1, dash="dot" if band else "solid"),),
+            row=1, col=1,)
+return fig
 
 #sidebar
 sb = st.sidebar
