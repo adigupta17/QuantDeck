@@ -184,9 +184,33 @@ st.markdown(
     f'<div class="topbar"><span class="brand">QUANTDECK · STRATEGY BACKTESTER</span>'
     f'{hdr_badges}<span class="badge">vs {bench_t or "—"}</span><span class="badge">{period}</span>'
     f'<span class="badge">All-In / All-Out</span></div>',
-    unsafe_allow_html=True,
-)
+    unsafe_allow_html=True,)
 
+#New Compute for individual NAV graph
+sleeves = []
+try:
+    end = date.today()
+    start = end - timedelta(days=PERIODS[period])
+    fetch_start = start - timedelta(days=WARMUP_DAYS)
+    cut_ts = pd.Timestamp(start)
+
+    bench_raw = load(bench_t, fetch_start, end)
+    bench = bench_raw.loc[cut_ts:]
+    if len(bench) < 30:
+        raise ValueError("Not enough benchmark data in this period (need at least 30 trading days).")
+    bench_eq, _ = run_backtest(bench, pd.Series(1, index=bench.index), cash0, fee)
+
+    if mode == "Single Asset":
+        raw = load(ticker, fetch_start, end)
+        res = STRATEGIES[name](raw, **params)
+        df = raw.loc[cut_ts:]
+        if len(df) < 30:
+            raise ValueError("Not enough data in this period (need at least 30 trading days).")
+        equity, trades = run_backtest(df, res.position, cash0, fee)
+        bench_eq = bench_eq.reindex(equity.index).ffill().bfill()
+        series_label = name
+        sleeve_eq_df = None
+        
 
 label("Strategy")
 name = sb.selectbox("Strategy", list(STRATEGIES), label_visibility="collapsed")
