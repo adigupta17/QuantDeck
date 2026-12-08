@@ -64,10 +64,11 @@ def bollinger_bands(df, window=20, num_std=2.0, exit_at="Middle band") -> Strate
         pd.Series(out, index=df.index), {"Upper band": upper, "Middle band": mid, "Lower band": lower}
     )
 
-def relative_volume_breakout(df, volume_window=20, rvol_threshold=2.0) -> StrategyResult:
+def relative_volume_breakout(df, window=20, rvol_threshold=2.0, volume_window=None) -> StrategyResult:
+    lookback = volume_window if volume_window is not None else window
     c = df["Close"]
     v = df["Volume"]
-    vol_sma = v.rolling(volume_window).mean()
+    vol_sma = v.rolling(lookback).mean()
     rvol = v / vol_sma.replace(0, np.nan)
     price_change = c.diff()
 
@@ -83,7 +84,7 @@ def relative_volume_breakout(df, volume_window=20, rvol_threshold=2.0) -> Strate
     return StrategyResult(
         pd.Series(out, index=df.index),
         panel={"name": "RVOL", "series": rvol, "levels": [rvol_threshold]}
-    )
+    ) 
 
 STRATEGIES = {
     "Moving Average Crossover": sma_crossover,
@@ -92,3 +93,4 @@ STRATEGIES = {
     "Relative Volume Breakout": relative_volume_breakout,
 
 }
+
