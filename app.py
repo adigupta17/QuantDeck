@@ -129,6 +129,40 @@ else:
                 "weight": 20.0,
                 "strategy": strat_names[0],})
             st.rerun()
+    remove_idx = None
+    for idx, h in enumerate(st.session_state.holdings):
+        with sb.container(border=True):
+            r_top_1, r_top_2, r_del = st.columns([2.2, 1.8, 0.8], vertical_alignment="bottom")
+            h_ticker = r_top_1.text_input("Ticker", h["ticker"], max_chars=10, key=f"h_t_{idx}").upper().strip()
+            h_weight = r_top_2.number_input("Weight %", min_value=0.0, max_value=100.0, value=float(h["weight"]), step=5.0, key=f"h_w_{idx}")
+            if len(st.session_state.holdings) > 1 and r_del.button("✕", key=f"h_del_{idx}", help="Remove holding"):
+                remove_idx = idx
+            h_strat = st.selectbox("Strategy", strat_names, index=strat_names.index(h["strategy"]) if h["strategy"] in strat_names else 0, key=f"h_s_{idx}")
+            st.session_state.holdings[idx] = {"ticker": h_ticker, "weight": h_weight, "strategy": h_strat}
+            holding_configs.append({"ticker": h_ticker, "weight": h_weight, "strategy": h_strat})
+
+    if remove_idx is not None:
+        st.session_state.holdings.pop(remove_idx)
+        st.rerun()
+
+    w_sum = sum(x["weight"] for x in holding_configs)
+    sb.caption(f"Weights auto-normalize to 100% (current sum: {w_sum:.1f}%).")
+
+    label("Strategy Parameters")
+    active_cfg_idx = sb.selectbox(
+        "Configure parameters for",
+        range(len(holding_configs)),
+        format_func=lambda i: f"{holding_configs[i]['ticker'] or '—'} ({holding_configs[i]['strategy']})",
+        key="param_target_idx",
+    )
+    per_holding_params = {}
+    for i, cfg in enumerate(holding_configs):
+        if i == active_cfg_idx:
+            per_holding_params[i] = render_param_controls(sb, cfg["strategy"], f"p_{i}")
+        else:
+            per_holding_params[i] = {}
+
+
 
 label("Time period")
 if hasattr(st, "segmented_control"):
