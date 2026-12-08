@@ -107,3 +107,69 @@ kpis = [
     ("Trades", f"{sm['Completed Trades']}", "", "round trips"),
     ("Final value", f"${sm['Final Value']:,.0f}", "", f"{bench_t}: ${bm['Final Value']:,.0f}"),
 ]
+
+
+#render KPI strip
+kpi_cols = st.columns(len(kpis))
+for col, (title, val, style_cls, sub) in zip(kpi_cols, kpis):
+    with col:
+        st.markdown(
+            f'<div class="kpi {style_cls}">'
+            f'<div class="kpi-label">{title}</div>'
+            f'<div class="kpi-val">{val}</div>'
+            f'<div class="kpi-sub">{sub}</div>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+
+#find close column safely
+close_col = next((c for c in ["Close", "Adj Close", "close"] if c in df.columns), df.columns[0])
+price = df[close_col].astype(float)
+
+pos = res.position.reindex(df.index).ffill().fillna(0)
+
+#price
+fig_price = go.Figure()
+fig_price.add_trace(go.Scatter(x=df.index, y=price, name=ticker, mode="lines"))
+
+#indicator lines if present in res.indicators
+if hasattr(res, "indicators") and isinstance(res.indicators, dict):
+    for ind_name, series in res.indicators.items():
+        s = series.reindex(df.index)
+        fig_price.add_trace(go.Scatter(x=df.index, y=s, name=ind_name, mode="lines", line=dict(dash="dot")))
+
+#buy / sell markers where position changes
+pos_diff = pos.diff().fillna(0)
+buys = df.index[pos_diff > 0]
+sells = df.index[pos_diff < 0]
+
+if len(buys) > 0:
+    fig_price.add_trace(go.Scatter(
+        x=buys, y=price.loc[buys], name="Buy", mode="markers",
+        marker=dict(symbol="triangle-up", size=10)
+    ))
+if len(sells) > 0:
+    fig_price.add_trace(go.Scatter(
+        x=sells, y=price.loc[sells], name="Sell", mode="markers",
+        marker=dict(symbol="triangle-down", size=10)
+    ))
+
+fig_price.update_layout(title="Price & Signals", height=H, template="plotly_dark", margin=dict(l=20, r=20, t=40, b=20))
+
+#equity curve
+fig_eq = go.Figure()
+fig_eq.add_trace(go.Scatter(x=equity.index, y=equity, name=name, mode="lines"))
+fig_eq.add_trace(go.Scatter(
+    x=bench_eq.index, y=bench_eq, name=f"Buy & Hold ({bench_t})",
+    mode="lines", line=dict(dash="dash")
+))
+fig_eq.update_layout(title="Equity Curve", height=H, template="plotly_dark", margin=dict(l=20, r=20, t=40, b=20))
+
+
+#grid
+row1_left, row1_right = st.columns(2)
+with row1_left:
+    st.plotly_chart(fig_price, use_container_width=True)
+with row1_right:
+    st.plotly_chart(fig_eq, use_container_width=True)
+
