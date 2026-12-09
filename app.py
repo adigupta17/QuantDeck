@@ -321,10 +321,9 @@ def render_chart_card(
     with container.container(border=True):
         if is_price_carousel:
             h_title, h_sub, h_prev, h_cnt, h_next, h_zoom = st.columns(
-                [3.0, 3.6, 0.55, 0.7, 0.55, 0.6], vertical_alignment="center"
-            )
+                    [2.6, 3.2, 0.85, 0.75, 0.85, 0.85], vertical_alignment="center")
         else:
-            h_title, h_sub, h_zoom = st.columns([4.5, 4.9, 0.6], vertical_alignment="center")
+            h_title, h_sub, h_zoom = st.columns([4.5, 4.9, 1.0], vertical_alignment="center")
 
         h_title.markdown(f'<div class="ph"><span>{title}</span></div>', unsafe_allow_html=True)
         h_sub.markdown(f'<div class="ph"><span class="ph-sub">{sub}</span></div>', unsafe_allow_html=True)
