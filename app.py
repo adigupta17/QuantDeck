@@ -15,6 +15,7 @@ from engine.strategies import STRATEGIES
 PERIODS = {"1Y": 365, "3Y": 3 * 365, "5Y": 5 * 365}
 WARMUP_DAYS = 450  # extra history so indicators are ready on the first day shown
 H = 300
+H_MAX = 500
 
 st.set_page_config(page_title="QuantDeck", page_icon="📈", layout="wide")
 st.markdown(T.CSS, unsafe_allow_html=True)
